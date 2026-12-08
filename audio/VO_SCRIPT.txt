@@ -1,0 +1,53 @@
+WEATHERING THOUGHTS (L1LC01 CP) - VOICE-OVER SCRIPT
+===================================================
+Lines adapted from storyboard frames CP_01 and CP_02 (Facilitator VO),
+shortened for lower-grade students. Voice: friendly facilitator, slow pace.
+
+Record each line as an MP3 with the file name shown and put it in this
+audio/ folder. The page uses a recording automatically when the file is
+present. Until then it reads the line with the browser's built-in voice.
+The day lines are shared by all four days, so do not say the day number.
+
+01. vo_01_welcome.mp3
+    Where: Slide 1, Mission. Plays after the first tap.
+    Line:  Hi there! It's time for your project. You will keep a weather journal for four days. Type your name, then tap Let's Start!
+
+02. vo_02_guide.mp3
+    Where: Slide 2, Guide.
+    Line:  A great journal has five habits. Look at the action words and bridge words. They will help you write. Tap Start Day 1 when you are ready!
+
+03. vo_03_day_weather.mp3
+    Where: Each Day slide, step 1: Weather Window and temperature.
+    Line:  Take a peek outside your window. What does the weather look like? Tap the weather you see. Ask a grown-up to help you check the temperature. Then tap Next.
+
+04. vo_04_day_art.mp3
+    Where: Each Day slide, step 2: Weather Art drawing box.
+    Line:  Now it's time to get creative! Draw what you see in the sky. Is it bright and sunny, or is there a blanket of clouds? Then tap Next.
+
+05. vo_05_day_outside.mp3
+    Where: Each Day slide, step 3: What's Happening Outside? box.
+    Line:  Pay attention to everything around you. Write what is happening outside. Then tap Next.
+
+06. vo_06_day_sky.mp3
+    Where: Each Day slide, step 4: What's Up with the Sky? box.
+    Line:  Now describe the sky in words. Is it a peaceful blue, or are stormy clouds rolling in? Then tap Next.
+
+07. vo_07_day_me.mp3
+    Where: Each Day slide, step 5: Weather and Me box.
+    Line:  Think back on your day. How did the weather make you feel? Did it change your plans? Write it here. Then tap Done.
+
+08. vo_08_day_done.mp3
+    Where: Days 1 to 3, when the day is finished.
+    Line:  Great job! This day is complete. Tap the next day when you are ready.
+
+09. vo_09_day4_done.mp3
+    Where: Day 4, when it is finished.
+    Line:  Wonderful! You finished all four days. Tap Word Check to see your words.
+
+10. vo_10_word_check.mp3
+    Where: Slide 7, Word Check.
+    Line:  Let's check your words! See the action words and bridge words you used. Then tap Finish.
+
+11. vo_11_portfolio.mp3
+    Where: Slide 8, Portfolio.
+    Line:  Well done, weather writer! Print your journal or save it as a PDF. Then upload your project on the Ulipsu platform. Bye!
