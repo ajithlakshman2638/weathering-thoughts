@@ -1,4 +1,4 @@
-Ulipsu L1LC01 - Weathering Thoughts (V1)
+Ulipsu L1LC01 - Weathering Thoughts (V2)
 ========================================
 An 8-slide kids lesson: a 4-day weather journal where students observe the
 sky, sketch it, and write about their feelings and plans.
