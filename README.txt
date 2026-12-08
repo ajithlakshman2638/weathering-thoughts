@@ -42,7 +42,16 @@ audio/              Voice-over: VO_SCRIPT.txt lists every line and the MP3 name
 VOICE GUIDE
 -----------
 A guide strip in the footer shows and speaks short instructions.
-- Sound starts after the first tap or key press (browser rule).
+- On open, the welcome voice (audio/vo_01_welcome.mp3) and the music
+  (BGM.mp3) start automatically where the browser allows it. Slide 1 is
+  locked while the welcome plays; when it ends, the hand appears on
+  "Let's Start". If the browser blocks sound on open, the first tap
+  anywhere starts it (the tap does not press any button).
+  True autoplay with no tap: Chrome/Edge started with
+  --autoplay-policy=no-user-gesture-required (kiosk/classroom PCs), sound
+  allowed for the site in browser settings, or an LMS that allows it.
+- Header "Sound On / Muted" button mutes and unmutes everything (voice,
+  music and click sounds). The choice is remembered.
 - Day slides: each part (weather, drawing, then the 3 writing boxes) has
   its own instruction. While it plays the page is locked. When it ends,
   that part unlocks and glows. The footer Next button (it reads

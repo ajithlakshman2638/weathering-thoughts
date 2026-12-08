@@ -97,7 +97,8 @@
       currentSlide: 1,
       studentName: '',
       weatherMode: 'custom',
-      soundOn: false,
+      soundOn: true,
+      soundUserSet: false,
       activeFieldId: 'outside-1',
       benchmarkDay: 1,
       days: {
@@ -139,7 +140,7 @@
         if (parsed && typeof parsed === 'object') {
           state.studentName = parsed.studentName || '';
           state.weatherMode = 'custom';
-          state.soundOn = Boolean(parsed.soundOn);
+          state.soundOn = true;
           if (parsed.days) {
             for (let d = 1; d <= 4; d++) {
               if (parsed.days[d]) {
@@ -157,6 +158,7 @@
           studentName: state.studentName,
           weatherMode: 'custom',
           soundOn: state.soundOn,
+          soundUserSet: Boolean(state.soundUserSet),
           days: state.days
         }));
       } catch (e) {}
@@ -170,6 +172,7 @@
         studentName: '',
         weatherMode: 'custom',
         soundOn: state.soundOn,
+        soundUserSet: state.soundUserSet,
         activeFieldId: 'outside-1',
         benchmarkDay: 1,
         days: {
@@ -222,6 +225,7 @@
         bgmAudio = new Audio(BGM_SRC);
       }
       bgmAudio.loop = true;
+      bgmAudio.muted = false;
       bgmAudio.preload = 'auto';
       bgmSyncDucking();
 
@@ -231,9 +235,17 @@
         bgmAudio.play().catch(() => {});
       });
 
+      const onVisible = () => {
+        if (!document.hidden) tryStartBgm();
+      };
+
       const removeUnlockListeners = () => {
         document.removeEventListener('pointerdown', tryStartBgm, true);
+        document.removeEventListener('click', tryStartBgm, true);
+        document.removeEventListener('touchend', tryStartBgm, true);
         document.removeEventListener('keydown', tryStartBgm, true);
+        document.removeEventListener('visibilitychange', onVisible);
+        window.removeEventListener('load', tryStartBgm);
       };
 
       const tryStartBgm = () => {
@@ -253,12 +265,16 @@
 
       bgmAudio.addEventListener('play', removeUnlockListeners);
       document.addEventListener('pointerdown', tryStartBgm, true);
+      document.addEventListener('click', tryStartBgm, true);
+      document.addEventListener('touchend', tryStartBgm, true);
       document.addEventListener('keydown', tryStartBgm, true);
+      document.addEventListener('visibilitychange', onVisible);
+      window.addEventListener('load', tryStartBgm);
       tryStartBgm();
     }
 
     function playChime(type = 'tap') {
-      if (!state.soundOn) return;
+      if (!state.soundOn || audioMuted) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -294,22 +310,6 @@
           osc.stop(now + 0.08);
         }
       } catch (e) {}
-    }
-
-    function toggleSound() {
-      state.soundOn = !state.soundOn;
-      const btn = document.getElementById('b-snd');
-      if (btn) {
-        btn.classList.toggle('off', !state.soundOn);
-        btn.setAttribute('aria-pressed', String(state.soundOn));
-      }
-      saveState();
-      if (state.soundOn) {
-        playChime('success');
-        showToast('Sound chimes ON!');
-      } else {
-        showToast('Sound chimes muted.');
-      }
     }
 
     let toastTimer = null;
@@ -382,7 +382,7 @@
       goToSlide(dayNum + 2);
     }
 
-    function goToSlide(slideNum) {
+    function goToSlide(slideNum, options = {}) {
       const target = Math.max(1, Math.min(8, slideNum));
       if (target >= 7 && ![1, 2, 3, 4].every(n => evaluateDay(n).isComplete)) {
         showToast('Try every part of all 4 days to unlock Word Check!');
@@ -432,7 +432,7 @@
         else mainBtn.textContent = 'Next →';
       }
 
-      playChime('nav');
+      if (!options.silent) playChime('nav');
       if (typeof voOnSlide === 'function') voOnSlide(target);
     }
 
@@ -441,6 +441,10 @@
     }
 
     function handleMainFooterAction() {
+      if (typeof vo !== 'undefined' && vo.welcomeLock && state.currentSlide === 1) {
+        showToast('Listen to the welcome first!');
+        return;
+      }
       if (typeof voIsGuiding === 'function' && voIsGuiding()) {
         voNextStep();
         return;
@@ -1590,14 +1594,8 @@
       step: 0               // 0..4 = VO_STEPS index, 5 = day finished
     };
 
-    function voSave() {
-      try { localStorage.setItem(STORAGE_KEY + '_vo', JSON.stringify({ enabled: vo.enabled })); } catch (e) {}
-    }
     function voLoad() {
-      try {
-        const p = JSON.parse(localStorage.getItem(STORAGE_KEY + '_vo') || '{}');
-        if (typeof p.enabled === 'boolean') vo.enabled = p.enabled;
-      } catch (e) {}
+      vo.enabled = true;
     }
 
     function voPickVoice() {
@@ -1613,7 +1611,14 @@
 
     function voStopPlayback() {
       vo.token++;
-      if (vo.audio) { try { vo.audio.pause(); } catch (e) {} vo.audio = null; }
+      if (vo.audio) {
+        try {
+          vo.audio.onended = null;
+          vo.audio.onerror = null;
+          vo.audio.pause();
+        } catch (e) {}
+        vo.audio = null;
+      }
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       vo.speaking = false;
       bgmSyncDucking();
@@ -1640,7 +1645,6 @@
       vo.finishCurrent = finish;
 
       if (!vo.enabled) { voRender(); finish(); return; }
-      if (!vo.unlocked) { vo.pending = { lineId, onDone, captionPrefix }; voRender(); return; }
 
       vo.pending = null;
       vo.speaking = true;
@@ -1650,12 +1654,23 @@
         if (myToken !== vo.token || finished) return;
         if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { finish(); return; }
         const u = new SpeechSynthesisUtterance(line.text);
+        if (audioMuted) u.volume = 0;
         const v = voPickVoice();
         if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-GB'; }
         u.rate = 0.9;
         u.pitch = 1.08;
         u.onend = finish;
-        u.onerror = finish;
+        u.onerror = (ev) => {
+          if (myToken !== vo.token || finished) return;
+          if (ev && ev.error === 'not-allowed') {
+            vo.unlocked = false;
+            vo.pending = { lineId, onDone, captionPrefix };
+            vo.speaking = false;
+            voRender();
+            return;
+          }
+          finish();
+        };
         // Safety net: some browsers never fire onend.
         const words = line.text.split(/\s+/).length;
         setTimeout(finish, words * 520 + 4000);
@@ -1665,18 +1680,83 @@
       const file = line.file ? VO_AUDIO_FOLDER + line.file : null;
       if (!file || vo.missingFiles[file] || location.protocol === 'about:') { useTTS(); return; }
       let fellBack = false;
-      const fallBack = () => { if (fellBack) return; fellBack = true; vo.missingFiles[file] = true; vo.audio = null; useTTS(); };
+      const fallBack = () => {
+        if (fellBack || myToken !== vo.token || finished) return;
+        fellBack = true;
+        vo.missingFiles[file] = true;
+        vo.audio = null;
+        useTTS();
+      };
       try {
         const a = new Audio(file);
+        a.muted = audioMuted;
         vo.audio = a;
         a.onended = finish;
         a.onerror = fallBack;
         const p = a.play();
-        if (p && p.catch) p.catch(err => {
-          if (err && err.name === 'NotAllowedError') { vo.unlocked = false; vo.pending = { lineId, onDone, captionPrefix }; vo.speaking = false; voRender(); return; }
-          fallBack();
-        });
+        if (p && p.then) {
+          p.then(() => {
+            if (myToken !== vo.token || finished) return;
+            vo.unlocked = true;
+            voRender();
+          }).catch(err => {
+            if (myToken !== vo.token || finished) return;
+            if (err && err.name === 'NotAllowedError') {
+              a.onended = null;
+              a.onerror = null;
+              vo.audio = null;
+              vo.unlocked = false;
+              vo.pending = { lineId, onDone, captionPrefix };
+              vo.speaking = false;
+              voRender();
+              return;
+            }
+            fallBack();
+          });
+        }
       } catch (e) { fallBack(); }
+    }
+
+    function voSetWelcomeLock(on) {
+      vo.welcomeLock = on;
+      const slide = document.getElementById('slide-1');
+      if (slide) {
+        slide.classList.toggle('vo-welcome-lock', on);
+        slide.inert = on;
+      }
+      const btn = document.getElementById('b-start-day1');
+      if (btn) btn.classList.toggle('hand-hidden', on);
+    }
+
+    /* ---------- Header mute / unmute: voice, music and chimes ---------- */
+    let audioMuted = false;
+    try { audioMuted = localStorage.getItem(STORAGE_KEY + '_muted') === '1'; } catch (e) {}
+
+    function applyMuteAll() {
+      const bgmEl = document.getElementById('bgm-audio');
+      if (bgmEl) bgmEl.muted = audioMuted;
+      if (typeof bgmAudio !== 'undefined' && bgmAudio) bgmAudio.muted = audioMuted;
+      if (vo.audio) vo.audio.muted = audioMuted;
+      const btn = document.getElementById('b-mute');
+      if (btn) {
+        btn.classList.toggle('muted', audioMuted);
+        btn.setAttribute('aria-pressed', String(audioMuted));
+        btn.setAttribute('aria-label', audioMuted ? 'Unmute all sound' : 'Mute all sound');
+      }
+      const label = document.getElementById('b-mute-label');
+      if (label) label.textContent = audioMuted ? 'Muted' : 'Sound On';
+    }
+
+    function toggleMuteAll() {
+      audioMuted = !audioMuted;
+      try { localStorage.setItem(STORAGE_KEY + '_muted', audioMuted ? '1' : '0'); } catch (e) {}
+      if (audioMuted && 'speechSynthesis' in window && vo.speaking && !vo.audio) {
+        // Browser voice cannot be muted mid-line: finish it silently.
+        voSkip();
+      }
+      applyMuteAll();
+      if (!audioMuted) playChime('success');
+      showToast(audioMuted ? 'All sound is off.' : 'Sound is on!');
     }
 
     function voSkip() {
@@ -1689,22 +1769,17 @@
 
     function voReplay() {
       playChime('tap');
+      vo.unlocked = true;
+      vo.enabled = true;
+      if (vo.pending) {
+        const p = vo.pending;
+        vo.pending = null;
+        voSpeak(p.lineId, p.onDone, p.captionPrefix);
+        return;
+      }
       if (!vo.lineId) return;
-      if (!vo.enabled) { voToggle(); return; }
       if (vo.day && vo.step < 5) { voSpeakStep(); return; }
       voSpeak(vo.lineId, null, vo.day ? `Day ${vo.day}:` : '');
-    }
-
-    function voToggle() {
-      vo.enabled = !vo.enabled;
-      voSave();
-      if (!vo.enabled) {
-        voSkip();
-        showToast('Voice guide is off. Read the yellow guide box.');
-      } else {
-        showToast('Voice guide is on!');
-      }
-      voRender();
     }
 
     /* ---------- Day slide guided steps ---------- */
@@ -1807,6 +1882,14 @@
       voApplyLocks();
       const lineId = VO_SLIDE_LINES[slideNum];
       if (!lineId) return;
+      if (slideNum === 1 && !vo.said[1]) {
+        // Welcome: lock slide 1 until the line has played, then show the hand.
+        vo.said[1] = true;
+        voSetWelcomeLock(true);
+        voSpeak(lineId, () => voSetWelcomeLock(false));
+        return;
+      }
+      if (slideNum === 1) voSetWelcomeLock(false);
       if (vo.said[slideNum]) {
         vo.lineId = lineId;
         vo.caption = VO_LINES[lineId].text;
@@ -1845,19 +1928,12 @@
       const cap = document.getElementById('vo-caption');
       if (cap) cap.textContent = vo.caption || '';
       strip.classList.toggle('speaking', vo.speaking);
-      strip.classList.toggle('waiting', Boolean(vo.pending));
-      const toggle = document.getElementById('vo-toggle');
-      if (toggle) {
-        toggle.textContent = vo.enabled ? '🔊 Voice On' : '🔇 Voice Off';
-        toggle.classList.toggle('off', !vo.enabled);
-        toggle.setAttribute('aria-pressed', String(vo.enabled));
-      }
       const skip = document.getElementById('vo-skip');
       if (skip) skip.hidden = !vo.speaking;
       const replay = document.getElementById('vo-replay');
       if (replay) {
         replay.hidden = vo.speaking;
-        replay.textContent = vo.pending ? '▶ Listen' : '↻ Hear Again';
+        replay.textContent = '↻ Hear Again';
       }
       // The footer Next button drives the guided steps on Day slides.
       const main = document.getElementById('b-main');
@@ -1873,17 +1949,32 @@
 
     function voInit() {
       voLoad();
-      const unlock = () => {
-        if (vo.unlocked) return;
-        vo.unlocked = true;
+      const unlock = (e) => {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { audioCtx.resume().catch(() => {}); } catch (err) {}
+        }
+        if (e && e.target && e.target.closest && e.target.closest('#vo-replay')) {
+          return;
+        }
+        if (vo.unlocked && !vo.pending) return;
         if (vo.pending) {
           const p = vo.pending;
           vo.pending = null;
           voSpeak(p.lineId, p.onDone, p.captionPrefix);
+        } else {
+          vo.unlocked = true;
         }
       };
       document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('click', unlock, true);
+      document.addEventListener('touchend', unlock, true);
       document.addEventListener('keydown', unlock, true);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && vo.pending) unlock();
+      });
+      window.addEventListener('load', () => {
+        if (vo.pending) unlock();
+      });
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.onvoiceschanged = () => {}; window.speechSynthesis.getVoices(); } catch (e) {}
       }
@@ -2210,7 +2301,8 @@
       });
 
       bgmInit();
+      applyMuteAll();
       voInit();
-      goToSlide(1);
+      goToSlide(1, { silent: true });
       evaluateAll();
     });

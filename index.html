@@ -51,13 +51,13 @@
         </div>
 
         <div class="tools">
-          <button class="hbtn off" id="b-snd" aria-label="Sound effects" aria-pressed="false" onclick="toggleSound()">
+          <button class="hbtn" id="b-mute" aria-label="Mute all sound" aria-pressed="false" onclick="toggleMuteAll()">
             <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
               <path d="M12 18H8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4l10 8V10L12 18Z" fill="currentColor"/>
-              <path class="wave" d="M30 16c4 4 4 12 0 16M35 11c7 7 7 19 0 26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-              <path class="strike" d="M38 12 10 40" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+              <path class="snd-waves" d="M30 16c4 4 4 12 0 16M35 11c7 7 7 19 0 26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              <path class="snd-x" d="M31 18l12 12M43 18 31 30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
             </svg>
-            <span>Sound</span>
+            <span id="b-mute-label">Sound On</span>
           </button>
 
           <button class="hbtn" id="b-restart" aria-label="All Clear" onclick="resetAllData()">
@@ -136,9 +136,9 @@
                 </div>
 
                 <div class="col-span-4 flex flex-col justify-between gap-2.5">
-                  <button type="button" onclick="goToSlide(3)"
+                  <button type="button" id="b-start-day1" onclick="goToSlide(3)"
                     aria-label="Start Day 1"
-                    class="start-day1-btn flex-1 w-full px-4 py-3 rounded-2xl text-white font-bold cursor-pointer flex items-center justify-center gap-2.5">
+                    class="hand-hidden start-day1-btn flex-1 w-full px-4 py-3 rounded-2xl text-white font-bold cursor-pointer flex items-center justify-center gap-2.5">
                     <span class="start-day1-sheen" aria-hidden="true"></span>
                     <span class="px-2.5 py-1 rounded-xl bg-white/20 border border-white/35 text-sm uppercase tracking-wider font-bold leading-none">
                       Day 1
@@ -639,7 +639,6 @@
             <div id="vo-caption" class="vo-caption"></div>
             <button type="button" id="vo-replay" class="vo-btn" onclick="voReplay()">↻ Hear Again</button>
             <button type="button" id="vo-skip" class="vo-btn" onclick="voSkip()" hidden>⏭ Skip</button>
-            <button type="button" id="vo-toggle" class="vo-btn" aria-pressed="true" onclick="voToggle()">🔊 Voice On</button>
           </div>
           <div id="footer-slide-pills" class="flex items-center gap-2.5" role="status" aria-label="Slide progress" style="display:none;">
             <span data-fpill="1" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">1. Mission</span>

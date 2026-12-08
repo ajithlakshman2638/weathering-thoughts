@@ -178,18 +178,6 @@ header.hdr {
   height: 24px;
 }
 
-#b-snd.off .strike {
-  color: #DC2626;
-}
-#b-snd:not(.off) {
-  background: #ECFDF5;
-  border-color: #58C46B;
-  color: #1A365D;
-}
-#b-snd:not(.off) .strike {
-  display: none;
-}
-
 /* Brand Logo Pill Top-Right */
 .brand {
   display: flex;
@@ -653,12 +641,6 @@ footer.ftr {
 .vo-btn:hover { border-color: var(--ulipsu-indigo); }
 .vo-btn.off { background: #F1F5F9; color: #64748B; }
 .vo-btn[hidden] { display: none; }
-.vo-strip.waiting #vo-replay {
-  background: var(--ulipsu-indigo);
-  color: #FFFFFF;
-  border-color: var(--ulipsu-indigo);
-  animation: voNudge 1.2s ease-in-out infinite;
-}
 #b-main.vo-ready {
   animation: voNudge 1.2s ease-in-out infinite;
   box-shadow: 0 4px 0 #9F1239, 0 0 0 5px rgba(246, 168, 0, 0.55);
@@ -718,4 +700,34 @@ footer.ftr {
     border: 1.5px solid #CBD5E1 !important;
     margin-bottom: 12px !important;
   }
+}
+
+/* =========================================================================
+   HEADER MUTE / UNMUTE (all sound: voice, music, chimes)
+   ========================================================================= */
+#b-mute .snd-x { display: none; }
+#b-mute:not(.muted) {
+  background: #ECFDF5;
+  border-color: #58C46B;
+}
+#b-mute.muted { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
+#b-mute.muted .snd-waves { display: none; }
+#b-mute.muted .snd-x { display: inline; }
+
+/* =========================================================================
+   SLIDE 1 WELCOME: locked while the welcome voice plays; hand appears after
+   ========================================================================= */
+#slide-1.vo-welcome-lock {
+  pointer-events: none;
+  user-select: none;
+}
+#slide-1.vo-welcome-lock .start-day1-btn {
+  filter: saturate(0.55);
+  opacity: 0.75;
+}
+.start-day1-btn.hand-hidden .hand-gesture-wrap { display: none; }
+.start-day1-btn:not(.hand-hidden) .hand-gesture-wrap { animation: handPopIn 0.45s ease-out; }
+@keyframes handPopIn {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
