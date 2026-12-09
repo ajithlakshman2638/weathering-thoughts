@@ -1,0 +1,3 @@
+# Local backups and exported student work
+*.bak
+output/
