@@ -731,3 +731,224 @@ footer.ftr {
   from { transform: scale(0.3); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* =========================================================================
+   FULL-SCREEN WEATHER WINDOW (#wx-full) - Day slides, step 1
+   Covers the content area (between header and footer). After the student
+   names the weather it shrinks into the small Weather Window.
+   ========================================================================= */
+#wx-full {
+  position: absolute;
+  left: 0;
+  top: 88px;
+  width: 1920px;
+  height: 908px;
+  z-index: 60;
+  overflow: hidden;
+  background: #0F172A;
+  border-radius: 0;
+  animation: wxOpen 0.45s ease-out;
+}
+#wx-full[hidden] { display: none !important; }
+#wx-full.wx-shrinking {
+  animation: none;
+  transition: left 0.75s cubic-bezier(0.65, 0, 0.25, 1), top 0.75s cubic-bezier(0.65, 0, 0.25, 1),
+              width 0.75s cubic-bezier(0.65, 0, 0.25, 1), height 0.75s cubic-bezier(0.65, 0, 0.25, 1),
+              border-radius 0.75s ease, box-shadow 0.75s ease;
+  box-shadow: 0 0 0 4px rgba(46, 39, 115, 0.35);
+}
+@keyframes wxOpen {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+.wx-scene, .wx-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wx-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#wx-full .wx-photo { animation: wxDrift 22s ease-in-out infinite alternate; }
+@keyframes wxDrift {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.1) translateX(-1.5%); }
+}
+.wx-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0) 22%),
+    linear-gradient(0deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0) 42%);
+}
+.wx-head, .wx-panel { transition: opacity 0.25s ease, transform 0.25s ease; }
+#wx-full.wx-shrinking .wx-head,
+#wx-full.wx-shrinking .wx-panel,
+#wx-full.wx-shrinking .wx-shade { opacity: 0; transform: translateY(14px); }
+
+.wx-head {
+  position: absolute;
+  top: 26px;
+  left: 34px;
+  right: 34px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.wx-day-pill {
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--ulipsu-gold);
+  color: var(--ulipsu-navy);
+  font-weight: 700;
+  font-size: 28px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.wx-head-text {
+  font-weight: 700;
+  font-size: 40px;
+  color: #FFFFFF;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+.wx-date {
+  margin-left: auto;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ulipsu-indigo);
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.wx-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  width: 1780px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 30px;
+  padding: 22px 30px;
+  border-radius: 32px;
+  background: rgba(255, 253, 248, 0.94);
+  border: 3px solid var(--border-sand);
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(8px);
+}
+#wx-full.wx-shrinking .wx-panel { transform: translateX(-50%) translateY(14px); }
+.wx-panel.wx-wait { opacity: 0.72; }
+.wx-panel.wx-wait * { pointer-events: none; }
+.wx-q {
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--ulipsu-indigo);
+  margin-bottom: 12px;
+}
+.wx-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.wx-choice {
+  font-family: 'Fredoka', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 96px;
+  border-radius: 22px;
+  border: 3px solid var(--border-sand);
+  background: #FFFFFF;
+  color: var(--ulipsu-navy);
+  font-weight: 700;
+  font-size: 32px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(46, 39, 115, 0.14);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.wx-choice .wx-emoji { font-size: 50px; line-height: 1; }
+.wx-choice:hover { transform: translateY(-3px); border-color: var(--ulipsu-lavender); }
+.wx-choice.selected {
+  background: #ECFDF5;
+  border-color: #10B981;
+  box-shadow: 0 5px 0 #059669, 0 0 0 5px rgba(16, 185, 129, 0.25);
+}
+.wx-choice.wrong { animation: wxShake 0.45s ease; border-color: #FCA5A5; background: #FEF2F2; }
+.wx-choice.reveal { animation: voGlow 1.6s ease-in-out infinite; border-color: var(--ulipsu-gold); }
+@keyframes wxShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.wx-temp { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wx-temp-label { font-weight: 700; font-size: 26px; color: var(--ulipsu-indigo); }
+.wx-temp-row { display: flex; align-items: center; gap: 10px; }
+.wx-step {
+  font-family: 'Fredoka', sans-serif;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  border: 3px solid var(--border-sand);
+  background: #FFFFFF;
+  color: var(--ulipsu-indigo);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wx-step:hover { border-color: var(--ulipsu-mint); }
+.wx-temp-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 72px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 3px solid var(--border-sand);
+  background: var(--bg-parchment);
+  font-weight: 700;
+  font-size: 38px;
+  color: var(--ulipsu-indigo);
+}
+.wx-temp-box:focus-within { border-color: var(--ulipsu-mint); }
+.wx-temp-box input {
+  width: 96px;
+  border: 0;
+  background: transparent;
+  text-align: right;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 38px;
+  color: var(--ulipsu-navy);
+  outline: none;
+}
+.wx-next { font-size: 30px; padding: 20px 38px; border-radius: 22px; }
+.wx-next.wx-go { animation: voNudge 1.2s ease-in-out infinite; }
+
+/* Small Weather Window: photo on top of the drawn scene, "Big view" button */
+.wx-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(30, 27, 75, 0.78);
+  color: #FFFFFF;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wx-zoom:hover { background: rgba(30, 27, 75, 0.95); }
+.wx-landed { animation: wxLand 0.9s ease-out; }
+@keyframes wxLand {
+  0% { box-shadow: 0 0 0 0 rgba(246, 168, 0, 0.7); }
+  100% { box-shadow: 0 0 0 18px rgba(246, 168, 0, 0); }
+}

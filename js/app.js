@@ -445,6 +445,10 @@
         showToast('Listen to the welcome first!');
         return;
       }
+      if (typeof WX !== 'undefined' && WX.day) {
+        wxConfirm();
+        return;
+      }
       if (typeof voIsGuiding === 'function' && voIsGuiding()) {
         voNextStep();
         return;
@@ -585,6 +589,7 @@
                     <div class="absolute inset-x-3 bottom-2.5 h-9 rounded-full bg-[#1E1B4B]/95 text-white font-bold text-lg flex items-center justify-center shadow px-3">
                       <span id="weather-label-${d}" class="truncate">${meta.label}</span>
                     </div>
+                    <button type="button" class="wx-zoom" onclick="wxOpen(${d}, { review: true })" aria-label="Open the big weather window">⛶ Big view</button>
                   </div>
 
                   <div id="weather-hint-${d}" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-center font-bold text-base text-[#2E2773]">
@@ -782,7 +787,7 @@
       const svgWrap = document.getElementById(`weather-svg-${dayNum}`);
       const lbl = document.getElementById(`weather-label-${dayNum}`);
       const hint = document.getElementById(`weather-hint-${dayNum}`);
-      if (svgWrap) svgWrap.innerHTML = renderWeatherSVG(skyType);
+      if (svgWrap) svgWrap.innerHTML = renderWeatherSVG(skyType) + wxPhotoLayer(skyType);
       if (lbl && labels[skyType]) lbl.textContent = labels[skyType].label;
       if (hint && labels[skyType]) hint.textContent = `👀 ${labels[skyType].hint}`;
       playChime('tap');
@@ -827,6 +832,7 @@
       state.days[dayNum].date = meta.date;
       state.days[dayNum].temp = meta.temp;
       state.days[dayNum].skyType = meta.skyType;
+      state.days[dayNum].weatherPicked = true;
       state.days[dayNum].outside = meta.sampleOutside;
       state.days[dayNum].sky = meta.sampleSky;
       state.days[dayNum].me = meta.sampleMe;
@@ -1785,7 +1791,7 @@
     /* ---------- Day slide guided steps ---------- */
     function voStepDone(d, key) {
       const day = state.days[d];
-      if (key === 'weather') return Boolean(vo.weatherTouched[d]) || VO_STEPS.slice(1).some(k => voStepDone(d, k));
+      if (key === 'weather') return Boolean(day.weatherPicked) || Boolean(vo.weatherTouched[d]) || VO_STEPS.slice(1).some(k => voStepDone(d, k));
       if (key === 'art') return Boolean(day.hasDrawn);
       return String(day[key] || '').trim().length > 0;
     }
@@ -1865,10 +1871,13 @@
     function voOnSlide(slideNum) {
       voStopPlayback();
       vo.pending = null;
+      wxHide();
       vo.day = (slideNum >= 3 && slideNum <= 6) ? slideNum - 2 : null;
       if (vo.day) {
         const d = vo.day;
         vo.step = voFirstOpenStep(d);
+        // Weather not named yet: open the full-screen weather window.
+        if (vo.step === 0) wxOpen(d);
         if (vo.step >= 5 && vo.doneSaid[d]) {
           vo.lineId = d === 4 ? 'day4_done' : 'day_done';
           vo.caption = `Day ${d}: ` + VO_LINES[vo.lineId].text;
@@ -1923,6 +1932,7 @@
 
     function voRender() {
       bgmSyncDucking();
+      wxSyncLock();
       const strip = document.getElementById('vo-strip');
       if (!strip) return;
       const cap = document.getElementById('vo-caption');
@@ -1932,7 +1942,9 @@
       if (skip) skip.hidden = !vo.speaking;
       const replay = document.getElementById('vo-replay');
       if (replay) {
-        replay.hidden = vo.speaking;
+        // While the browser is still holding the first line back (no tap yet),
+        // show no Listen / Hear Again prompt: the first tap anywhere starts it.
+        replay.hidden = vo.speaking || Boolean(vo.pending);
         replay.textContent = '↻ Hear Again';
       }
       // The footer Next button drives the guided steps on Day slides.
@@ -1991,6 +2003,216 @@
       document.addEventListener('click', markWeather);
       document.addEventListener('input', markWeather);
       voRender();
+    }
+
+    /* ========================================================================
+       9b-2. FULL-SCREEN WEATHER WINDOW (Day slides, step 1)
+       - Shows the day's weather (DAY_DATA skyType) as a full-screen photo
+         from images/weather/. Without a photo, the drawn scene is shown.
+       - The student names the weather and sets the temperature, then taps
+         Next: the window shrinks into the small Weather Window and the
+         guide moves on to the drawing step.
+       - A wrong pick shakes and gives a hint; after 2 wrong picks the right
+         button glows so no one gets stuck.
+       ======================================================================== */
+    const WX_FOLDER = 'images/weather/';
+    const WX_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+    const WX_ORDER = ['sunny', 'partly', 'rainy', 'windy'];
+    const WX_TYPES = {
+      sunny:  { label: 'Sunny',  emoji: '☀️', file: 'sunny',  hint: 'Look again! Is the sun shining in a clear blue sky?' },
+      partly: { label: 'Cloudy', emoji: '⛅', file: 'cloudy', hint: 'Look again! Can you see lots of clouds in the sky?' },
+      rainy:  { label: 'Rainy',  emoji: '🌧️', file: 'rainy',  hint: 'Look again! Can you see raindrops and dark clouds?' },
+      windy:  { label: 'Windy',  emoji: '🍃', file: 'windy',  hint: 'Look again! Are the trees and leaves blowing about?' }
+    };
+    const WX = { day: null, pick: null, wrong: 0, review: false, photos: {} };
+
+    // Find each photo once (any of the extensions); redraw windows when found.
+    function wxProbePhotos() {
+      WX_ORDER.forEach(type => {
+        const tryExt = (i) => {
+          if (i >= WX_EXTS.length) return;
+          const url = `${WX_FOLDER}${WX_TYPES[type].file}.${WX_EXTS[i]}`;
+          const img = new Image();
+          img.onload = () => { WX.photos[type] = url; wxRefreshPhotos(); };
+          img.onerror = () => tryExt(i + 1);
+          img.src = url;
+        };
+        tryExt(0);
+      });
+    }
+
+    function wxPhotoLayer(type) {
+      const url = WX.photos[type];
+      return url ? `<div class="wx-photo" style="background-image:url('${url}')"></div>` : '';
+    }
+
+    function wxSceneHTML(type) {
+      return renderWeatherSVG(type) + wxPhotoLayer(type);
+    }
+
+    function wxRefreshPhotos() {
+      for (let d = 1; d <= 4; d++) {
+        const wrap = document.getElementById(`weather-svg-${d}`);
+        if (wrap) wrap.innerHTML = wxSceneHTML(state.days[d].skyType || DAY_DATA[d].skyType);
+      }
+      if (WX.day) {
+        const scene = document.getElementById('wx-scene');
+        if (scene) scene.innerHTML = wxSceneHTML(DAY_DATA[WX.day].skyType);
+      }
+    }
+
+    function wxRenderChoices() {
+      const box = document.getElementById('wx-choices');
+      if (!box) return;
+      const truth = WX.day ? DAY_DATA[WX.day].skyType : null;
+      box.innerHTML = WX_ORDER.map(type => {
+        const t = WX_TYPES[type];
+        const cls = ['wx-choice'];
+        if (WX.pick === type) cls.push('selected');
+        if (!WX.pick && WX.wrong >= 2 && type === truth) cls.push('reveal');
+        return `<button type="button" class="${cls.join(' ')}" data-wx="${type}" onclick="wxChoose('${type}')">
+                  <span class="wx-emoji" aria-hidden="true">${t.emoji}</span><span>${t.label}</span>
+                </button>`;
+      }).join('');
+      const next = document.getElementById('wx-next');
+      if (next) next.classList.toggle('wx-go', Boolean(WX.pick));
+    }
+
+    function wxOpen(d, opts = {}) {
+      const el = document.getElementById('wx-full');
+      if (!el || !state.days[d]) return;
+      WX.day = d;
+      WX.review = Boolean(opts.review);
+      WX.wrong = 0;
+      WX.pick = WX.review ? DAY_DATA[d].skyType : null;
+      el.className = '';
+      el.removeAttribute('style');
+      const scene = document.getElementById('wx-scene');
+      if (scene) scene.innerHTML = wxSceneHTML(DAY_DATA[d].skyType);
+      const dayEl = document.getElementById('wx-day');
+      if (dayEl) dayEl.textContent = `DAY ${d}`;
+      const dateEl = document.getElementById('wx-date');
+      if (dateEl) dateEl.textContent = `📅 ${state.days[d].date || DAY_DATA[d].date}`;
+      const tempEl = document.getElementById('wx-temp-input');
+      if (tempEl) tempEl.value = String(state.days[d].temp || DAY_DATA[d].temp);
+      wxRenderChoices();
+      el.hidden = false;
+      if (WX.review) playChime('tap');
+      wxSyncLock();
+    }
+
+    function wxHide() {
+      const el = document.getElementById('wx-full');
+      if (el) {
+        el.hidden = true;
+        el.className = '';
+        el.removeAttribute('style');
+      }
+      WX.day = null;
+      WX.pick = null;
+      WX.review = false;
+    }
+
+    // While the guide speaks, the panel waits (same rule as the day page).
+    function wxSyncLock() {
+      const panel = document.getElementById('wx-panel');
+      if (!panel) return;
+      const wait = Boolean(WX.day) && !WX.review && vo.speaking;
+      panel.classList.toggle('wx-wait', wait);
+      panel.inert = wait;
+    }
+
+    function wxChoose(type) {
+      if (!WX.day) return;
+      const truth = DAY_DATA[WX.day].skyType;
+      if (type !== truth) {
+        WX.wrong++;
+        WX.pick = null;
+        playChime('tap');
+        showToast(WX_TYPES[truth].hint);
+        wxRenderChoices();
+        const btn = document.querySelector(`#wx-choices [data-wx="${type}"]`);
+        if (btn) btn.classList.add('wrong');
+        return;
+      }
+      WX.pick = type;
+      playChime('success');
+      showToast(`Yes! It's ${WX_TYPES[type].label.toLowerCase()} today!`);
+      wxRenderChoices();
+    }
+
+    function wxSetTemp(val) {
+      if (!WX.day) return;
+      const d = WX.day;
+      state.days[d].temp = val;
+      const dayTemp = document.getElementById(`temp-${d}`);
+      if (dayTemp) dayTemp.value = val;
+      evaluateAll();
+    }
+
+    function wxTempInput(inputEl) {
+      const sanitized = (inputEl.value || '').replace(/[^0-9.-]/g, '');
+      if (inputEl.value !== sanitized) inputEl.value = sanitized;
+      wxSetTemp(sanitized);
+    }
+
+    function wxStepTemp(delta) {
+      const input = document.getElementById('wx-temp-input');
+      if (!input) return;
+      const cur = parseFloat(input.value);
+      const next = Math.max(-30, Math.min(55, Math.round((isNaN(cur) ? 20 : cur) + delta)));
+      input.value = String(next);
+      playChime('tap');
+      wxSetTemp(input.value);
+    }
+
+    function wxConfirm() {
+      if (!WX.day) return;
+      if (vo.speaking && !WX.review) { showToast('Listen to the guide first, or tap Skip.'); return; }
+      if (!WX.pick) { playChime('tap'); showToast('Tap the weather you see first!'); return; }
+      const d = WX.day;
+      if (!/-?\d+/.test(String(state.days[d].temp || ''))) { playChime('tap'); showToast('Set the temperature first!'); return; }
+      const review = WX.review;
+      state.days[d].weatherPicked = true;
+      vo.weatherTouched[d] = true;
+      setDaySky(d, WX.pick);
+      wxMinimize(() => {
+        if (!review && vo.day === d && vo.step === 0) voNextStep();
+      });
+    }
+
+    // Shrink the full-screen window into the small Weather Window on the page.
+    function wxMinimize(onDone) {
+      const el = document.getElementById('wx-full');
+      const d = WX.day;
+      const wrap = document.getElementById(`weather-svg-${d}`);
+      const target = wrap ? wrap.parentElement : null;
+      const stage = document.getElementById('stage');
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        wxHide();
+        if (target) {
+          target.classList.remove('wx-landed');
+          void target.offsetWidth;
+          target.classList.add('wx-landed');
+        }
+        if (onDone) onDone();
+      };
+      if (!el || !target || !stage) { finish(); return; }
+      const sr = stage.getBoundingClientRect();
+      const tr = target.getBoundingClientRect();
+      const s = sr.width / 1920 || 1;
+      el.classList.add('wx-shrinking');
+      void el.offsetWidth;
+      el.style.left = `${(tr.left - sr.left) / s}px`;
+      el.style.top = `${(tr.top - sr.top) / s}px`;
+      el.style.width = `${tr.width / s}px`;
+      el.style.height = `${tr.height / s}px`;
+      el.style.borderRadius = '16px';
+      el.addEventListener('transitionend', (e) => { if (e.target === el && e.propertyName === 'width') finish(); });
+      setTimeout(finish, 1000);
     }
 
     /* ========================================================================
@@ -2303,6 +2525,7 @@
       bgmInit();
       applyMuteAll();
       voInit();
+      wxProbePhotos();
       goToSlide(1, { silent: true });
       evaluateAll();
     });

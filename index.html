@@ -656,6 +656,44 @@
       </footer>
 
       <!-- =====================================================================
+           FULL-SCREEN WEATHER WINDOW (Day slides, step 1)
+           Shows the day's weather photo (images/weather/), the student names
+           the weather and sets the temperature, then it shrinks into the
+           small Weather Window on the day page.
+           ===================================================================== -->
+      <div id="wx-full" hidden>
+        <div id="wx-scene" class="wx-scene" aria-hidden="true"></div>
+        <div class="wx-shade" aria-hidden="true"></div>
+
+        <div class="wx-head">
+          <span id="wx-day" class="wx-day-pill">DAY 1</span>
+          <span class="wx-head-text">🪟 Look out of the window!</span>
+          <span id="wx-date" class="wx-date"></span>
+        </div>
+
+        <div id="wx-panel" class="wx-panel">
+          <div class="wx-ask">
+            <div class="wx-q">🔎 What kind of weather is it?</div>
+            <div id="wx-choices" class="wx-choices"></div>
+          </div>
+
+          <div class="wx-temp">
+            <label for="wx-temp-input" class="wx-temp-label">🌡️ Temperature</label>
+            <div class="wx-temp-row">
+              <button type="button" class="wx-step" aria-label="Lower temperature" onclick="wxStepTemp(-1)">−</button>
+              <div class="wx-temp-box">
+                <input id="wx-temp-input" type="text" inputmode="numeric" maxlength="5" oninput="wxTempInput(this)" />
+                <span aria-label="degrees Celsius">°C</span>
+              </div>
+              <button type="button" class="wx-step" aria-label="Raise temperature" onclick="wxStepTemp(1)">+</button>
+            </div>
+          </div>
+
+          <button type="button" id="wx-next" class="btn pri wx-next" onclick="wxConfirm()">Next →</button>
+        </div>
+      </div>
+
+      <!-- =====================================================================
            MODAL / OVERLAY LAYER (#layer) FOR RESTART & HELP
            ===================================================================== -->
       <div id="layer" hidden></div>

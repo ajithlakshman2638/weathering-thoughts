@@ -35,6 +35,7 @@ fonts/              Fredoka (500/600/700) and Patrick Hand, .woff2, from
 js/app.js           All behaviour: slides, canvas drawing, checklists,
                     saving, sounds, print sheet.
 images/             Ulipsu logo and favicon.
+images/weather/     Full-screen weather photos (sunny, cloudy, rainy, windy).
 audio/              Voice-over: VO_SCRIPT.txt lists every line and the MP3 name
                     it expects. Drop recorded MP3s here; until then the
                     browser's built-in voice reads the lines.
@@ -52,6 +53,14 @@ A guide strip in the footer shows and speaks short instructions.
   allowed for the site in browser settings, or an LMS that allows it.
 - Header "Sound On / Muted" button mutes and unmutes everything (voice,
   music and click sounds). The choice is remembered.
+- Full-screen Weather Window: when a day opens, its weather photo
+  (images/weather/: sunny, cloudy, rainy, windy) fills the screen. The
+  student taps the weather they see (a wrong pick shakes and gives a hint;
+  after 2 wrong picks the right one glows), sets the temperature with
+  - / + or by typing, and taps Next. The window then shrinks into the small
+  Weather Window and the drawing step starts. "Big view" on the small
+  window opens it again. Without a photo the drawn scene is shown. See
+  images/weather/README.txt for the photo names and sizes.
 - Day slides: each part (weather, drawing, then the 3 writing boxes) has
   its own instruction. While it plays the page is locked. When it ends,
   that part unlocks and glows. The footer Next button (it reads
