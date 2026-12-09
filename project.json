@@ -1,0 +1,14 @@
+{
+ "id": "L1LC01-WT",
+ "code": "L1LC01",
+ "title": "Weathering Thoughts",
+ "short": "Plan Aarav's holiday with weather reports and keep a weather journal",
+ "subject": "Language and Communication",
+ "level": "L1",
+ "version": "1.0.0",
+ "guideName": "Vihaan",
+ "narration": "narration.js",
+ "voiceover": {
+  "clips": "vo/<clip id>.mp3 (made with VO Studio); a line with no clip uses the browser voice"
+ }
+}

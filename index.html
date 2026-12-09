@@ -1,720 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ulipsu L1LC01 — Weathering Thoughts (V2)</title>
-  <meta name="claude:search" content="An interactive 8-slide kids lesson where students keep a 4-day weather journal: observe the sky, sketch it on a canvas, and write about feelings and plans. Bright storybook style with checklists, word helpers and a printable portfolio.">
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/styles.css">
-  <!-- Tailwind loads after styles.css to keep the same cascade order as the original CDN build. -->
-  <link rel="stylesheet" href="css/tailwind.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Weathering Thoughts | L1LC01</title>
+  <link rel="icon" href="Assets/Logo/ulipsu-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <div id="vp">
-    <div id="stage">
-      <!-- Subtle Bookish Botanical Corner Accents -->
-      <svg aria-hidden="true" style="position:absolute; top:84px; left:0; width:150px; height:150px; pointer-events:none; opacity:0.22;" viewBox="0 0 150 150" fill="none">
-        <path d="M-10 20 C35 20, 65 55, 60 105 C25 95, -5 65, -10 20 Z" fill="#14B8A6"/>
-        <path d="M15 -5 C55 15, 85 50, 75 95 C45 75, 20 45, 15 -5 Z" fill="#F6A800"/>
-      </svg>
-      <svg aria-hidden="true" style="position:absolute; bottom:84px; right:0; width:160px; height:160px; pointer-events:none; opacity:0.20;" viewBox="0 0 160 160" fill="none">
-        <path d="M170 140 C120 140, 90 105, 95 55 C130 65, 160 95, 170 140 Z" fill="#8B5CF6"/>
-        <path d="M145 165 C105 145, 75 110, 85 65 C115 85, 140 115, 145 165 Z" fill="#F6A800"/>
-      </svg>
+  <div id="viewport">
+    <div id="app" role="application" aria-label="Weathering Thoughts">
 
-      <!-- =====================================================================
-           HEADER (.hdr — 88px, Ulipsu v3.0.0 Visual Style)
-           ===================================================================== -->
-      <header class="hdr">
-        <div class="ttl">
-          <span class="ttl-text">Weathering Thoughts</span>
-          <span class="banner" id="banner">L1LC01 • Inkspiration: 4-Day Weather Journal (V2)</span>
-        </div>
-
-        <div class="prog">
-          <div class="plabel" id="plabel">
-            <span id="prog-step-text">Slide 1 of 8 • Welcome &amp; Mission Setup</span>
-            <span id="prog-days-text">Days Ready: 0 / 4</span>
-          </div>
-          <div class="pbar" id="pbar" role="img" aria-label="Progress">
-            <div class="pseg active" data-seg="1"></div>
-            <div class="pseg" data-seg="2"></div>
-            <div class="pseg" data-seg="3"></div>
-            <div class="pseg" data-seg="4"></div>
-            <div class="pseg" data-seg="5"></div>
-            <div class="pseg" data-seg="6"></div>
-            <div class="pseg" data-seg="7"></div>
-            <div class="pseg" data-seg="8"></div>
-          </div>
-        </div>
-
-        <div class="tools">
-          <button class="hbtn" id="b-mute" aria-label="Mute all sound" aria-pressed="false" onclick="toggleMuteAll()">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M12 18H8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4l10 8V10L12 18Z" fill="currentColor"/>
-              <path class="snd-waves" d="M30 16c4 4 4 12 0 16M35 11c7 7 7 19 0 26" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-              <path class="snd-x" d="M31 18l12 12M43 18 31 30" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-            </svg>
-            <span id="b-mute-label">Sound On</span>
+      <!-- Top navigation bar: title left, icon buttons + logo right -->
+      <header class="topbar">
+        <h1 class="topbar__title" id="stageTitle">Weathering Thoughts</h1>
+        <nav class="topbar__tools" aria-label="Project tools">
+          <button class="icon-btn" id="btnHint" type="button" aria-label="Show a hint" data-tip="Hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.7c-.8.4-1.3 1-1.3 1.9v.6"/><circle cx="12" cy="17.6" r=".6" class="fill"/></svg>
           </button>
-
-          <button class="hbtn" id="b-restart" aria-label="All Clear" onclick="resetAllData()">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <path d="M10 24a14 14 0 1 0 4.5-10.3" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
-              <path d="M12 6v9h9" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>All Clear</span>
-          </button>
-
-          <button class="hbtn" id="b-help" aria-label="Help" onclick="openHelpOverlay()">
-            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3.5"/>
-              <path d="M18.5 19.5a5.5 5.5 0 1 1 7 5.3c-1.8.8-2.2 2-2.2 3.4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
-              <circle cx="23.3" cy="33.5" r="2.3" fill="currentColor"/>
-            </svg>
-            <span>Help</span>
-          </button>
-        </div>
-
-        <!-- FAR TOP-RIGHT ULIPSU BRAND PILL (Exact 6-lobe Brain-Gear Mark & Rounded ulipsu® Wordmark) -->
-        <div class="brand">
-          <div class="brand-pill" aria-label="Ulipsu registered logo">
-            <img src="images/ulipsu_logo.png" alt="Ulipsu logo"><span class="brand-tag">Learn what you wish to</span>
+          <div class="xp-pill" id="xpPill" role="status" aria-live="polite" data-tip="Score (XP)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+            <span id="xpValue">0</span><span class="xp-pill__unit">XP</span>
           </div>
-        </div>
+          <button class="icon-btn" id="btnSound" type="button" aria-label="Mute sound" aria-pressed="false" data-tip="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound-on"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="ico-sound-off"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>
+          </button>
+          <button class="icon-btn" id="btnRestart" type="button" aria-label="Start the whole project again" data-tip="Start over">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 3.5v4.8h4.8"/></svg>
+          </button>
+          <span class="topbar__divider" aria-hidden="true"></span>
+          <img class="topbar__logo" src="Assets/Logo/ulipsu-logo.svg" alt="Ulipsu">
+        </nav>
       </header>
 
-      <!-- =====================================================================
-           MAIN CONTENT AREA (#content — 1920 x 908px, Zero Scroll)
-           ===================================================================== -->
-      <main id="content">
-
-        <!-- ===================================================================
-             SLIDE 1: TITLE, MISSION & SEQUENTIAL 4-DAY FORECAST
-             =================================================================== -->
-        <section id="slide-1" class="slide active">
-          <!-- Top Full-Width 2-Column Hero -->
-          <div style="flex: 1.15; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch; min-height: 0;">
-            <!-- Left Hero Card -->
-            <div class="ivory-card p-7 flex flex-col justify-between">
-              <div class="space-y-4">
-                <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full pill-gold font-bold text-xl shadow-sm">
-                  <span class="kid-wiggle">📘</span>
-                  <span>L1LC01 • Weather Journal Project</span>
-                </div>
-
-                <h1 style="font-size: 62px; line-height: 1.05;" class="font-bold text-[#2E2773]">
-                  Weathering Thoughts
-                </h1>
-
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                  <span class="px-4 py-2 rounded-2xl bg-sky-100 border-2 border-sky-300 text-[#1E1B4B] font-bold text-2xl"><span class="kid-bounce">👀</span> 1. Look Outside</span>
-                  <span class="px-4 py-2 rounded-2xl bg-amber-100 border-2 border-amber-300 text-[#1E1B4B] font-bold text-2xl"><span class="kid-wiggle kid-delay-1">🎨</span> 2. Draw Sky</span>
-                  <span class="px-4 py-2 rounded-2xl bg-purple-100 border-2 border-purple-300 text-[#1E1B4B] font-bold text-2xl"><span class="kid-float kid-delay-2">✍️</span> 3. Write Feelings</span>
-                </div>
-              </div>
-
-              <!-- Student Name + Mode Switcher + Big CTA Row -->
-              <div class="grid grid-cols-12 gap-4 items-stretch pt-2">
-                <div class="col-span-4 bg-white border-2 border-[#E5DEC9] rounded-2xl p-4 flex flex-col justify-between">
-                  <label for="student-name-input" class="block text-xl font-bold text-[#2E2773] mb-1">
-                    ✍️ Your Name
-                  </label>
-                  <input id="student-name-input" type="text" placeholder="Type name..."
-                    class="journal-input w-full px-3.5 py-2 rounded-xl border-2 border-[#E5DEC9] bg-[#FAF6EE] text-[#1E1B4B]" />
-                </div>
-
-                <div class="col-span-4 bg-white border-2 border-[#E5DEC9] rounded-2xl p-4 flex flex-col justify-between">
-                  <div class="text-xl font-bold text-[#2E2773] mb-1">
-                    🌦️ Weather Mode
-                  </div>
-                  <div class="py-2.5 px-3 rounded-xl font-bold text-lg pill-gold shadow-sm text-center">
-                    🌤️ Custom Mode
-                  </div>
-                </div>
-
-                <div class="col-span-4 flex flex-col justify-between gap-2.5">
-                  <button type="button" id="b-start-day1" onclick="goToSlide(3)"
-                    aria-label="Start Day 1"
-                    class="hand-hidden start-day1-btn flex-1 w-full px-4 py-3 rounded-2xl text-white font-bold cursor-pointer flex items-center justify-center gap-2.5">
-                    <span class="start-day1-sheen" aria-hidden="true"></span>
-                    <span class="px-2.5 py-1 rounded-xl bg-white/20 border border-white/35 text-sm uppercase tracking-wider font-bold leading-none">
-                      Day 1
-                    </span>
-                    <span style="font-size: 26px; text-shadow: 0 2px 4px rgba(136, 19, 55, 0.45);" class="tracking-tight leading-none">
-                      Let's Start
-                    </span>
-                    <span class="w-8 h-8 rounded-full bg-amber-300 text-[#1E1B4B] font-extrabold text-xl flex items-center justify-center shadow-sm anim-arrow-pulse">
-                      →
-                    </span>
-                    <!-- Animated Pointing Hand Click Gesture -->
-                    <span class="hand-gesture-wrap" aria-hidden="true">
-                      <span class="hand-tap-ring"></span>
-                      <svg class="hand-tap-svg" viewBox="0 0 48 48" fill="none">
-                        <path d="M19 7.5C19 5.57 20.57 4 22.5 4C24.43 4 26 5.57 26 7.5V20.2C26.75 19.65 27.67 19.35 28.65 19.35C30.48 19.35 32.02 20.47 32.65 22.07C33.36 21.62 34.21 21.35 35.12 21.35C37.65 21.35 39.7 23.4 39.7 25.93V32.2C39.7 39.1 34.1 44.5 27.2 44.5H22.4C17.45 44.5 13.75 41.72 11.45 37.3L8.2 31.05C7.18 29.1 7.92 26.68 9.86 25.66C11.66 24.71 13.88 25.28 15.02 26.95L19 32.3V7.5Z"
-                          fill="#FFFFFF" stroke="#1E1B4B" stroke-width="3.2" stroke-linejoin="round"/>
-                        <path d="M26 20.5V26M32.6 22.2V26.8" stroke="#1E1B4B" stroke-width="2.6" stroke-linecap="round"/>
-                      </svg>
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Showcase Card -->
-            <div class="ivory-card p-6 flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-4 py-1.5 rounded-2xl pill-mint font-bold text-xl inline-flex items-center gap-2">
-                  <span class="kid-wiggle">🧭</span>
-                  <span>How Your 4-Day Mission Works</span>
-                </span>
-                <button type="button" onclick="goToSlide(2)" class="px-4 py-1.5 rounded-xl bg-[#2E2773] text-white font-bold text-lg cursor-pointer hover:opacity-95 transition-transform hover:scale-105">
-                  5 Habits Guide →
-                </button>
-              </div>
-
-              <!-- Clear Purpose Banner so Students Immediately Understand the Card -->
-              <div class="px-4 py-2 rounded-2xl bg-amber-50/95 border-2 border-amber-200 text-[#1E1B4B] font-bold text-lg flex items-center justify-center gap-2 text-center">
-                <span>🎯</span>
-                <span>Observe the sky for <b>4 days</b>, sketch what you see, and write your thoughts!</span>
-              </div>
-
-              <!-- Rich Animated Storybook Illustration with Self-Explanatory Step Labels -->
-              <div class="relative flex-1 my-2 rounded-2xl bg-gradient-to-br from-sky-100 via-amber-50 to-purple-100 border-2 border-[#E5DEC9] px-3 py-2 flex items-center justify-center overflow-hidden">
-                <svg viewBox="0 0 560 228" class="w-full h-full max-h-[222px]" aria-label="Step 1: Look out the weather window. Step 2: Sketch the sky and write your journal.">
-                  <defs>
-                    <linearGradient id="winSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#0EA5E9"/>
-                      <stop offset="100%" stop-color="#BAE6FD"/>
-                    </linearGradient>
-                    <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#4ADE80"/>
-                      <stop offset="100%" stop-color="#16A34A"/>
-                    </linearGradient>
-                    <filter id="softCardShadow" x="-10%" y="-10%" width="120%" height="125%">
-                      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#1E1B4B" flood-opacity="0.14"/>
-                    </filter>
-                  </defs>
-
-                  <!-- Soft Decorative Background Sparkles -->
-                  <g class="kid-twinkle" style="transform-origin: 256px 26px;">
-                    <path d="M256 15 L259 23 L267 26 L259 29 L256 37 L253 29 L245 26 L253 23 Z" fill="#FACC15"/>
-                  </g>
-                  <g class="kid-twinkle kid-delay-2" style="transform-origin: 294px 168px;">
-                    <path d="M294 159 L296 165 L302 168 L296 171 L294 177 L292 171 L286 168 L292 165 Z" fill="#8B5CF6"/>
-                  </g>
-
-                  <!-- LEFT: STORYBOOK WEATHER WINDOW -->
-                  <g filter="url(#softCardShadow)">
-                    <rect x="24" y="10" width="194" height="162" rx="22" fill="#B45309" stroke="#78350F" stroke-width="4"/>
-                    <rect x="34" y="20" width="174" height="142" rx="14" fill="url(#winSkyGrad)"/>
-
-                    <g class="anim-sun" style="transform-origin: 164px 55px;">
-                      <circle cx="164" cy="55" r="25" fill="#FDE047" opacity="0.45"/>
-                      <circle cx="164" cy="55" r="18" fill="#FACC15"/>
-                      <g stroke="#FACC15" stroke-width="3.6" stroke-linecap="round">
-                        <line x1="164" y1="25" x2="164" y2="32"/>
-                        <line x1="164" y1="78" x2="164" y2="85"/>
-                        <line x1="134" y1="55" x2="141" y2="55"/>
-                        <line x1="187" y1="55" x2="194" y2="55"/>
-                        <line x1="143" y1="34" x2="148" y2="39"/>
-                        <line x1="180" y1="71" x2="185" y2="76"/>
-                        <line x1="185" y1="34" x2="180" y2="39"/>
-                        <line x1="148" y1="71" x2="143" y2="76"/>
-                      </g>
-                    </g>
-
-                    <g class="anim-bird" stroke="#1E3A8A" stroke-width="2.5" fill="none" stroke-linecap="round">
-                      <path d="M54 44 Q60 38 66 44 Q72 38 78 44"/>
-                      <path d="M84 35 Q88 31 92 35 Q96 31 100 35"/>
-                    </g>
-
-                    <g class="anim-cloud">
-                      <path d="M52 88 H152 A16 16 0 0 0 148 56 A26 26 0 0 0 98 51 A20 20 0 0 0 52 88 Z" fill="#FFFFFF"/>
-                    </g>
-
-                    <path d="M34 130 Q120 112 208 130 L208 162 L34 162 Z" fill="url(#hillGrad)"/>
-                    <circle cx="64" cy="144" r="4" fill="#FACC15"/>
-                    <circle cx="172" cy="142" r="4" fill="#F472B6"/>
-
-                    <line x1="121" y1="20" x2="121" y2="162" stroke="#92400E" stroke-width="5"/>
-                    <line x1="34" y1="91" x2="208" y2="91" stroke="#92400E" stroke-width="5"/>
-                    <rect x="16" y="168" width="210" height="13" rx="6.5" fill="#D97706" stroke="#78350F" stroke-width="3"/>
-                  </g>
-
-                  <!-- Step 1 Caption Pill under Window -->
-                  <g>
-                    <rect x="26" y="191" width="190" height="30" rx="15" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="2.5"/>
-                    <text x="121" y="211" text-anchor="middle" fill="#1E1B4B" font-family="Fredoka, sans-serif" font-weight="700" font-size="15">
-                      Step 1: Check Sky &amp; °C
-                    </text>
-                  </g>
-
-                  <!-- CENTER: BOUNCING MAGIC ARROW -->
-                  <g class="anim-arrow-pulse" style="transform-origin: 278px 96px;">
-                    <circle cx="278" cy="96" r="24" fill="#FFFFFF" stroke="#2E2773" stroke-width="3.5"/>
-                    <path d="M267 96 H287 M279 87 L289 96 L279 105" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                  </g>
-
-                  <!-- RIGHT: OPEN WEATHERING THOUGHTS JOURNAL -->
-                  <g filter="url(#softCardShadow)">
-                    <rect x="326" y="14" width="210" height="164" rx="18" fill="#2E2773" stroke="#1E1B4B" stroke-width="3.5"/>
-                    <rect x="336" y="22" width="93" height="146" rx="8" fill="#FFFDF8"/>
-                    <rect x="433" y="22" width="93" height="146" rx="8" fill="#FFFDF8"/>
-                    <line x1="431" y1="22" x2="431" y2="168" stroke="#CBD5E1" stroke-width="2.5"/>
-                    <path d="M422 14 H432 V38 L427 33 L422 38 Z" fill="#EC4899"/>
-
-                    <rect x="345" y="33" width="75" height="52" rx="8" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
-                    <circle class="kid-twinkle" style="transform-origin: 400px 47px;" cx="400" cy="47" r="9" fill="#FACC15"/>
-                    <path d="M354 67 H395 A7 7 0 0 0 393 55 A11 11 0 0 0 372 53 A9 9 0 0 0 354 67 Z" fill="#FFFFFF"/>
-                    <path d="M345 75 Q382 68 420 75 L420 85 L345 85 Z" fill="#4ADE80"/>
-
-                    <line x1="347" y1="103" x2="417" y2="103" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="347" y1="119" x2="411" y2="119" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="347" y1="135" x2="417" y2="135" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="347" y1="151" x2="401" y2="151" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/>
-
-                    <rect x="443" y="33" width="56" height="9" rx="4.5" fill="#F6A800"/>
-                    <line x1="443" y1="56" x2="515" y2="56" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="443" y1="72" x2="511" y2="72" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="443" y1="88" x2="515" y2="88" stroke="#8B5CF6" stroke-width="3.5" stroke-linecap="round"/>
-                    <line x1="443" y1="104" x2="504" y2="104" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
-                    <path class="kid-bounce" style="transform-origin: 454px 136px;" d="M454 144 C454 144 442 136 442 129 C442 125 445 122 449 122 C451.5 122 453.2 123.5 454 125.2 C454.8 123.5 456.5 122 459 122 C463 122 466 125 466 129 C466 136 454 144 454 144 Z" fill="#EC4899"/>
-
-                    <g class="anim-quill">
-                      <g transform="translate(484, 108) rotate(32)">
-                        <rect x="-5" y="-26" width="10" height="32" rx="2" fill="#FACC15" stroke="#92400E" stroke-width="2"/>
-                        <rect x="-5" y="-32" width="10" height="7" rx="2" fill="#F472B6" stroke="#92400E" stroke-width="2"/>
-                        <polygon points="-5,6 5,6 0,16" fill="#FDE68A" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
-                        <polygon points="-2,12 2,12 0,16" fill="#1E1B4B"/>
-                      </g>
-                    </g>
-                  </g>
-
-                  <!-- Step 2 Caption Pill under Journal -->
-                  <g>
-                    <rect x="331" y="191" width="200" height="30" rx="15" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2.5"/>
-                    <text x="431" y="211" text-anchor="middle" fill="#1E1B4B" font-family="Fredoka, sans-serif" font-weight="700" font-size="15">
-                      Step 2: Sketch &amp; Journal
-                    </text>
-                  </g>
-                </svg>
-              </div>
-
-              <!-- 3 Short Visual Pills Explaining the Outcome -->
-              <div class="grid grid-cols-3 gap-3 text-center">
-                <div class="p-2.5 rounded-2xl bg-white border-2 border-[#E5DEC9] font-bold text-lg text-[#2E2773]">
-                  <span class="kid-float">🪟</span> 4 Daily Logs
-                </div>
-                <div class="p-2.5 rounded-2xl bg-white border-2 border-[#E5DEC9] font-bold text-lg text-[#2E2773]">
-                  <span class="kid-twinkle">💛</span> Feelings + Plans
-                </div>
-                <div class="p-2.5 rounded-2xl bg-white border-2 border-[#E5DEC9] font-bold text-lg text-[#2E2773]">
-                  <span class="kid-bounce">📄</span> Printable PDF
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bottom Full-Height 4-Column Forecast Strip (Sequential Day 1 -> Day 4 Unlock) -->
-          <div style="flex: 0.95; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; min-height: 0;">
-            <div id="s1-card-1" onclick="openDayFromIndex(1)" class="ivory-card kid-card-pop p-5 bg-sky-50/90 border-2 border-sky-300 hover:border-[#2E2773] cursor-pointer flex flex-col justify-between transition-all">
-              <div class="flex justify-between items-center">
-                <span class="px-3.5 py-1 rounded-full pill-gold text-lg font-bold">DAY 1</span>
-                <span id="s1-status-1" class="px-3 py-1 rounded-full bg-white border border-sky-200 text-base font-bold text-[#2E2773]">✨ Ready</span>
-              </div>
-              <div class="flex items-center justify-between my-1">
-                <div>
-                  <div class="font-bold text-2xl text-[#1E1B4B]">Mon, Sep 11</div>
-                  <div style="font-size: 38px; line-height: 1.1;" class="font-bold text-[#2E2773] mt-1">24°C</div>
-                </div>
-                <span class="text-7xl kid-float">⛅</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xl text-sky-900">Partly Cloudy</span>
-                <span id="s1-lock-1" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-950 text-sm font-bold">▶ Start</span>
-              </div>
-            </div>
-
-            <div id="s1-card-2" onclick="openDayFromIndex(2)" aria-disabled="true" class="ivory-card p-5 bg-slate-100/95 border-2 border-slate-300 opacity-60 cursor-not-allowed flex flex-col justify-between transition-all">
-              <div class="flex justify-between items-center">
-                <span class="px-3.5 py-1 rounded-full pill-gold text-lg font-bold">DAY 2</span>
-                <span id="s1-status-2" class="px-3 py-1 rounded-full bg-white border border-slate-300 text-base font-bold text-slate-500">🔒 Locked</span>
-              </div>
-              <div class="flex items-center justify-between my-1">
-                <div>
-                  <div class="font-bold text-2xl text-[#1E1B4B]">Tue, Sep 12</div>
-                  <div style="font-size: 38px; line-height: 1.1;" class="font-bold text-[#2E2773] mt-1">22°C</div>
-                </div>
-                <span class="text-7xl kid-bounce kid-delay-1 opacity-60">🌧️</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xl text-slate-800">Chilly &amp; Rainy</span>
-                <span id="s1-lock-2" class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-sm font-bold">Finish Day 1</span>
-              </div>
-            </div>
-
-            <div id="s1-card-3" onclick="openDayFromIndex(3)" aria-disabled="true" class="ivory-card p-5 bg-amber-50/90 border-2 border-amber-300 opacity-60 cursor-not-allowed flex flex-col justify-between transition-all">
-              <div class="flex justify-between items-center">
-                <span class="px-3.5 py-1 rounded-full pill-gold text-lg font-bold">DAY 3</span>
-                <span id="s1-status-3" class="px-3 py-1 rounded-full bg-white border border-amber-300 text-base font-bold text-slate-500">🔒 Locked</span>
-              </div>
-              <div class="flex items-center justify-between my-1">
-                <div>
-                  <div class="font-bold text-2xl text-[#1E1B4B]">Wed, Sep 13</div>
-                  <div style="font-size: 38px; line-height: 1.1;" class="font-bold text-[#2E2773] mt-1">28°C</div>
-                </div>
-                <span class="text-7xl kid-twinkle kid-delay-2 opacity-60">☀️</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xl text-amber-900">Clear &amp; Sunny</span>
-                <span id="s1-lock-3" class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-sm font-bold">Finish Day 2</span>
-              </div>
-            </div>
-
-            <div id="s1-card-4" onclick="openDayFromIndex(4)" aria-disabled="true" class="ivory-card p-5 bg-teal-50/90 border-2 border-teal-300 opacity-60 cursor-not-allowed flex flex-col justify-between transition-all">
-              <div class="flex justify-between items-center">
-                <span class="px-3.5 py-1 rounded-full pill-gold text-lg font-bold">DAY 4</span>
-                <span id="s1-status-4" class="px-3 py-1 rounded-full bg-white border border-teal-300 text-base font-bold text-slate-500">🔒 Locked</span>
-              </div>
-              <div class="flex items-center justify-between my-1">
-                <div>
-                  <div class="font-bold text-2xl text-[#1E1B4B]">Thu, Sep 14</div>
-                  <div style="font-size: 38px; line-height: 1.1;" class="font-bold text-[#2E2773] mt-1">25°C</div>
-                </div>
-                <span class="text-7xl kid-wiggle kid-delay-3 opacity-60">🍃</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-xl text-teal-900">Breezy &amp; Windy</span>
-                <span id="s1-lock-4" class="px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-700 text-sm font-bold">Finish Day 3</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             SLIDE 2: 5 JOURNAL HABITS & L1LC01 WRITING TOOLKIT
-             =================================================================== -->
-        <section id="slide-2" class="slide">
-          <div style="flex: 1.24; display: flex; flex-direction: column; gap: 14px; min-height: 0;">
-            <div class="ivory-card px-6 py-3.5 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class="px-4 py-1.5 rounded-2xl pill-lavender font-bold text-xl inline-flex items-center gap-2">
-                  <span class="kid-twinkle">🧭</span>
-                  <span>5 Journal Habits</span>
-                </span>
-                <h2 style="font-size: 32px;" class="font-bold text-[#2E2773]">What Makes a Great Weather Journal?</h2>
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="px-5 py-2 rounded-full pill-gold font-bold text-xl">
-                  ✍️ Write &amp; Explore at Your Own Pace
-                </span>
-                <button type="button" onclick="goToSlide(3)" class="px-5 py-2 rounded-2xl pill-mint font-bold text-xl cursor-pointer hover:opacity-95">
-                  Start Day 1 →
-                </button>
-              </div>
-            </div>
-
-            <div id="s2-criteria-cards" style="flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: stretch; min-height: 0;">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-
-          <!-- Bottom Full-Height 2-Column Word Helpers -->
-          <div style="flex: 0.82; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; min-height: 0;">
-            <div class="ivory-card p-5 flex flex-col justify-between gap-3">
-              <div class="flex items-center justify-between">
-                <span class="px-4 py-1.5 rounded-xl pill-gold font-bold text-xl inline-flex items-center gap-2">
-                  <span class="kid-wiggle">⏳</span>
-                  <span>Past-Tense Action Words</span>
-                </span>
-                <span class="px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-lg font-bold text-amber-950">
-                  Already happened!
-                </span>
-              </div>
-
-              <div class="grid grid-cols-5 gap-2.5 text-center">
-                <div class="p-2.5 rounded-2xl bg-amber-50/90 border-2 border-amber-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-float">👀</span>
-                  <div class="text-sm font-bold text-slate-500">see →</div>
-                  <div class="text-2xl font-bold text-amber-950">saw</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-amber-50/90 border-2 border-amber-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-twinkle kid-delay-1">💛</span>
-                  <div class="text-sm font-bold text-slate-500">feel →</div>
-                  <div class="text-2xl font-bold text-amber-950">felt</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-amber-50/90 border-2 border-amber-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-bounce kid-delay-2">⚽</span>
-                  <div class="text-sm font-bold text-slate-500">play →</div>
-                  <div class="text-2xl font-bold text-amber-950">played</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-amber-50/90 border-2 border-amber-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-wiggle kid-delay-3">🧥</span>
-                  <div class="text-sm font-bold text-slate-500">wear →</div>
-                  <div class="text-2xl font-bold text-amber-950">wore</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-amber-50/90 border-2 border-amber-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-float">🪁</span>
-                  <div class="text-sm font-bold text-slate-500">fly →</div>
-                  <div class="text-2xl font-bold text-amber-950">flew</div>
-                </div>
-              </div>
-
-              <div class="px-4 py-2.5 rounded-2xl bg-amber-100/75 border border-amber-300 text-xl font-bold text-[#1E1B4B] flex items-center gap-2">
-                <span>✍️</span>
-                <span>Example: "I <span class="px-2 py-0.5 rounded bg-amber-300 text-amber-950">saw</span> bright clouds and <span class="px-2 py-0.5 rounded bg-amber-300 text-amber-950">felt</span> happy!"</span>
-              </div>
-            </div>
-
-            <div class="ivory-card p-5 flex flex-col justify-between gap-3">
-              <div class="flex items-center justify-between">
-                <span class="px-4 py-1.5 rounded-xl pill-lavender font-bold text-xl inline-flex items-center gap-2">
-                  <span class="kid-float">🌉</span>
-                  <span>Bridge Words</span>
-                </span>
-                <span class="px-3.5 py-1 rounded-full bg-purple-100 border border-purple-300 text-lg font-bold text-[#2E2773]">
-                  Connect your ideas!
-                </span>
-              </div>
-
-              <div class="grid grid-cols-4 gap-3 text-center">
-                <div class="p-2.5 rounded-2xl bg-purple-50/90 border-2 border-purple-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-bounce">1️⃣</span>
-                  <div class="text-xl font-bold text-[#2E2773]">First of all</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-purple-50/90 border-2 border-purple-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-twinkle kid-delay-1">💡</span>
-                  <div class="text-xl font-bold text-[#2E2773]">Because</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-purple-50/90 border-2 border-purple-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-float kid-delay-2">➡️</span>
-                  <div class="text-xl font-bold text-[#2E2773]">As a result</div>
-                </div>
-                <div class="p-2.5 rounded-2xl bg-purple-50/90 border-2 border-purple-300 flex flex-col items-center justify-center">
-                  <span class="text-3xl mb-1 kid-wiggle kid-delay-3">🏁</span>
-                  <div class="text-xl font-bold text-[#2E2773]">Overall</div>
-                </div>
-              </div>
-
-              <div class="px-4 py-2.5 rounded-2xl bg-purple-100/75 border border-purple-300 text-xl font-bold text-[#1E1B4B] flex items-center gap-2">
-                <span>🔗</span>
-                <span>Example: "<span class="px-2 py-0.5 rounded bg-purple-300 text-[#2E2773]">Because</span> it rained, we played indoor games."</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             SLIDES 3–6: DAY 1 TO DAY 4 STUDIO SLIDES (Injected via JS)
-             =================================================================== -->
-        <div id="day-slides-container" style="width: 100%; height: 100%; display: contents;"></div>
-
-        <!-- ===================================================================
-             SLIDE 7: MY ENTRIES & WORD FINDER
-             =================================================================== -->
-        <section id="slide-7" class="slide">
-          <div style="flex: 1; display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 20px; align-items: stretch; min-height: 0;">
-            <div class="ivory-card p-6 flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span class="px-4 py-1.5 rounded-full pill-gold text-xl font-bold">📖 My Journal Entries</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" data-bday="1" onclick="setBenchmarkDay(1)" class="bday-tab px-4 py-1.5 rounded-xl text-lg font-bold pill-gold cursor-pointer">Day 1</button>
-                    <button type="button" data-bday="2" onclick="setBenchmarkDay(2)" class="bday-tab px-4 py-1.5 rounded-xl text-lg font-bold bg-[#FAF6EE] border-2 border-[#E5DEC9] cursor-pointer">Day 2</button>
-                    <button type="button" data-bday="3" onclick="setBenchmarkDay(3)" class="bday-tab px-4 py-1.5 rounded-xl text-lg font-bold bg-[#FAF6EE] border-2 border-[#E5DEC9] cursor-pointer">Day 3</button>
-                    <button type="button" data-bday="4" onclick="setBenchmarkDay(4)" class="bday-tab px-4 py-1.5 rounded-xl text-lg font-bold bg-[#FAF6EE] border-2 border-[#E5DEC9] cursor-pointer">Day 4</button>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 text-lg font-bold">
-                  <span class="px-3 py-1 rounded-xl bg-amber-200 text-amber-950">Past Verb</span>
-                  <span class="px-3 py-1 rounded-xl bg-purple-200 text-[#2E2773]">Bridge Word</span>
-                </div>
-              </div>
-
-              <div id="s7-sample-grid" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; margin-top: 14px; min-height: 0;"></div>
-            </div>
-
-            <div class="ivory-card p-6 flex flex-col justify-between">
-              <div class="space-y-4">
-                <div class="px-4 py-1.5 rounded-2xl pill-lavender font-bold text-xl inline-flex items-center gap-2">
-                  <span>🔍</span>
-                  <span>Your Word Finder</span>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl border-2 border-amber-200">
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-xl font-bold text-amber-900">⏳ Past Verbs</span>
-                    <span id="s7-past-count" class="px-3.5 py-0.5 rounded-full bg-amber-100 text-amber-950 font-bold text-lg">0 found</span>
-                  </div>
-                  <div id="s7-past-chips" class="flex flex-wrap gap-2 min-h-[60px] items-center"></div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl border-2 border-teal-200">
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-xl font-bold text-teal-900">🌉 Bridge Words</span>
-                    <span id="s7-bridge-count" class="px-3.5 py-0.5 rounded-full bg-teal-100 text-teal-950 font-bold text-lg">0 found</span>
-                  </div>
-                  <div id="s7-bridge-chips" class="flex flex-wrap gap-2 min-h-[60px] items-center"></div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl border-2 border-purple-200">
-                  <div class="flex justify-between items-center mb-2">
-                    <span class="text-xl font-bold text-purple-900">💛 Feelings &amp; Plans</span>
-                    <span id="s7-feelings-count" class="px-3.5 py-0.5 rounded-full bg-purple-100 text-purple-950 font-bold text-lg">0 found</span>
-                  </div>
-                  <div id="s7-feelings-chips" class="flex flex-wrap gap-2 min-h-[60px] items-center"></div>
-                </div>
-              </div>
-
-              <div class="space-y-3 pt-2">
-                <div id="s7-diagnostic-banner" class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-xl font-bold text-[#2E2773] text-center">
-                  Write on Days 1–4 to see your words light up above!
-                </div>
-                <button type="button" onclick="goToSlide(8)"
-                  style="font-size: 24px;"
-                  class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#E11D48] text-white font-bold shadow cursor-pointer hover:opacity-95">
-                  View 4-Day Portfolio →
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===================================================================
-             SLIDE 8: CONSOLIDATED 4-DAY PORTFOLIO & PDF EXPORT
-             =================================================================== -->
-        <section id="slide-8" class="slide">
-          <div class="ivory-card px-6 py-4 flex items-center justify-between gap-5">
-            <div class="flex items-center gap-4 shrink-0">
-              <div class="px-5 py-2.5 rounded-2xl bg-[#2E2773] text-[#FACC15] text-center">
-                <div class="text-sm font-bold uppercase tracking-wide">Journal Log</div>
-                <div id="s8-final-days" class="text-3xl font-bold">0 / 4 Days</div>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="px-3.5 py-0.5 rounded-full pill-gold font-bold text-base">L1LC01CP • Portfolio</span>
-                  <span id="s8-student-name" class="text-xl font-bold text-[#14B8A6]">Super Scribe Student</span>
-                </div>
-                <h2 style="font-size: 28px;" class="font-bold text-[#2E2773] mt-0.5">Consolidated 4-Day Weathering Thoughts</h2>
-              </div>
-            </div>
-
-            <div id="s8-criteria-strip" class="grid grid-cols-5 gap-2.5 flex-1"></div>
-
-            <div class="flex items-center gap-3 shrink-0">
-              <button type="button" onclick="resetAllData()"
-                style="font-size: 21px;"
-                class="px-5 py-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-900 font-bold cursor-pointer flex items-center gap-2 transition-all">
-                <span>🧹</span>
-                <span>All Clear</span>
-              </button>
-
-              <button type="button" onclick="openPdfExport()"
-                style="font-size: 22px;"
-                class="px-6 py-4 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#E11D48] text-white font-bold shadow-lg cursor-pointer flex items-center gap-2.5 hover:opacity-95">
-                <span>🖨️</span>
-                <span>Download 4-Day PDF</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="s8-four-col-grid" style="flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: stretch; min-height: 0;"></div>
-        </section>
-
+      <!-- Simulation workspace -->
+      <main class="workspace" id="workspace" tabindex="-1">
+        <div class="task-bar">
+          <p class="task-bar__text" id="taskText"></p>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        </div>
+        <div class="stage-host" id="stageHost"></div>
       </main>
 
-      <!-- =====================================================================
-           FOOTER (.ftr — 84px)
-           ===================================================================== -->
-      <footer class="ftr">
-        <button class="btn" id="b-back" type="button" onclick="prevSlide()">← Back</button>
+      <!-- Footer: Back CTA, progress / hint area, primary CTA -->
+      <footer class="footbar">
+        <button class="btn btn--secondary" id="btnBack" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span>Back</span>
+        </button>
 
-        <div class="tries" id="tries" aria-live="polite">
-          <!-- Voice-over guide strip (replaces the slide pills; progress stays in the header bar) -->
-          <div id="vo-strip" class="vo-strip" role="status" aria-live="polite">
-            <div class="vo-avatar" aria-hidden="true">🗣️</div>
-            <div id="vo-caption" class="vo-caption"></div>
-            <button type="button" id="vo-replay" class="vo-btn" onclick="voReplay()">↻ Hear Again</button>
-            <button type="button" id="vo-skip" class="vo-btn" onclick="voSkip()" hidden>⏭ Skip</button>
+        <div class="foot-center">
+          <div class="progress" id="progressPanel" aria-label="Learning progress">
+            <div class="progress__track"><div class="progress__fill" id="progressFill"></div></div>
+            <ol class="progress__steps" id="progressSteps"></ol>
           </div>
-          <div id="footer-slide-pills" class="flex items-center gap-2.5" role="status" aria-label="Slide progress" style="display:none;">
-            <span data-fpill="1" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">1. Mission</span>
-            <span data-fpill="2" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">2. Guide</span>
-            <span data-fpill="3" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">3. Day 1</span>
-            <span data-fpill="4" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">4. Day 2</span>
-            <span data-fpill="5" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">5. Day 3</span>
-            <span data-fpill="6" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">6. Day 4</span>
-            <span data-fpill="7" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">7. Word Check</span>
-            <span data-fpill="8" class="fpill px-4 py-2 rounded-xl text-lg font-bold cursor-default select-none">8. Portfolio</span>
+          <div class="hintbox" id="hintPanel" role="region" aria-label="Hint" aria-hidden="true">
+            <span class="hintbox__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+            </span>
+            <span class="hintbox__level" id="hintLevel"></span>
+            <p class="hintbox__text" id="hintText"></p>
+            <button class="btn btn--ghost btn--sm" id="btnHintMore" type="button">Another hint</button>
+            <button class="icon-btn icon-btn--close" id="btnHintClose" type="button" aria-label="Close hint" data-tip="Close hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
           </div>
         </div>
 
-        <button class="btn pri" id="b-main" type="button" onclick="handleMainFooterAction()">Next →</button>
+        <button class="btn btn--primary" id="btnNext" type="button">
+          <span id="btnNextLabel">Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
       </footer>
 
-      <!-- =====================================================================
-           FULL-SCREEN WEATHER WINDOW (Day slides, step 1)
-           Shows the day's weather photo (images/weather/), the student names
-           the weather and sets the temperature, then it shrinks into the
-           small Weather Window on the day page.
-           ===================================================================== -->
-      <div id="wx-full" hidden>
-        <div id="wx-scene" class="wx-scene" aria-hidden="true"></div>
-        <div class="wx-shade" aria-hidden="true"></div>
+      <!-- visual hint: a pointing hand placed on the next thing to tap -->
+      <div class="hint-hand" id="hintHand" aria-hidden="true"><span>👆</span></div>
 
-        <div class="wx-head">
-          <span id="wx-day" class="wx-day-pill">DAY 1</span>
-          <span class="wx-head-text">🪟 Look out of the window!</span>
-          <span id="wx-date" class="wx-date"></span>
-        </div>
+      <!-- Vihaan, the voice-over guide, with the focus shade -->
+      <div class="narrator" id="narrator" hidden></div>
 
-        <div id="wx-panel" class="wx-panel">
-          <div class="wx-ask">
-            <div class="wx-q">🔎 What kind of weather is it?</div>
-            <div id="wx-choices" class="wx-choices"></div>
-          </div>
-
-          <div class="wx-temp">
-            <label for="wx-temp-input" class="wx-temp-label">🌡️ Temperature</label>
-            <div class="wx-temp-row">
-              <button type="button" class="wx-step" aria-label="Lower temperature" onclick="wxStepTemp(-1)">−</button>
-              <div class="wx-temp-box">
-                <input id="wx-temp-input" type="text" inputmode="numeric" maxlength="5" oninput="wxTempInput(this)" />
-                <span aria-label="degrees Celsius">°C</span>
-              </div>
-              <button type="button" class="wx-step" aria-label="Raise temperature" onclick="wxStepTemp(1)">+</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- =====================================================================
-           MODAL / OVERLAY LAYER (#layer) FOR RESTART & HELP
-           ===================================================================== -->
-      <div id="layer" hidden></div>
-
-      <!-- Toast Feedback Pill -->
-      <div id="toast-pill" style="position:absolute; top:98px; left:50%; transform:translateX(-50%) translateY(-12px); opacity:0; pointer-events:none; transition:all 0.25s ease; z-index:210;">
-        <div class="px-6 py-2.5 rounded-full bg-[#2E2773] text-white border-2 border-[#F6A800] shadow-xl font-bold text-base flex items-center gap-2">
-          <span>✨</span>
-          <span id="toast-msg">Saved!</span>
+      <!-- stage completion banner -->
+      <div class="mission" id="mission" role="status" aria-live="assertive" aria-hidden="true">
+        <div class="mission__band">
+          <p class="mission__title">Mission passed</p>
+          <p class="mission__stage" id="missionStage"></p>
+          <p class="mission__xp" id="missionXp"></p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Portrait Orientation Prompt (#rot) -->
-  <div id="rot" hidden>Rotate your device to landscape to continue. Your work is saved.</div>
+  <div class="rotate-msg" id="rotateMsg" aria-hidden="true">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="8" width="28" height="48" rx="5"/><path d="M8 40a24 24 0 0 0 24 18M56 24A24 24 0 0 0 32 6"/></svg>
+    <p>Turn your device sideways to plan Aarav’s holiday.</p>
+  </div>
 
-  <!-- Hidden Consolidated 4-Day Print Container -->
-  <div id="print-sheet" style="display: none;"></div>
+  <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+  <div id="printArea" class="print-area" aria-hidden="true"></div>
 
-  <!-- Background Music (loops continuously from start till end) -->
-  <audio id="bgm-audio" src="BGM.mp3" loop preload="auto" aria-hidden="true"></audio>
-
-  <script src="js/app.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/path.js"></script>
+  <script src="js/assessment.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="narration.js"></script>
+  <script src="js/narrator.js"></script>
+  <script src="js/navigation.js"></script>
+  <!-- PROJECT: activities, in play order -->
+  <script src="js/activities/intro.js"></script>
+  <script src="js/activities/decide.js"></script>
+  <script src="js/activities/sky.js"></script>
+  <script src="js/activities/thermo.js"></script>
+  <script src="js/activities/picker.js"></script>
+  <script src="js/activities/journal.js"></script>
+  <script src="js/activities/pack.js"></script>
+  <script src="js/activities/done.js"></script>
+  <!-- /PROJECT -->
+  <script src="js/main.js"></script>
 </body>
 </html>
