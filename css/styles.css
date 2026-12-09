@@ -828,9 +828,9 @@ footer.ftr {
   transform: translateX(-50%);
   width: 1780px;
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 30px;
+  gap: 40px;
   padding: 22px 30px;
   border-radius: 32px;
   background: rgba(255, 253, 248, 0.94);
@@ -928,8 +928,6 @@ footer.ftr {
   color: var(--ulipsu-navy);
   outline: none;
 }
-.wx-next { font-size: 30px; padding: 20px 38px; border-radius: 22px; }
-.wx-next.wx-go { animation: voNudge 1.2s ease-in-out infinite; }
 
 /* Small Weather Window: photo on top of the drawn scene, "Big view" button */
 .wx-zoom {

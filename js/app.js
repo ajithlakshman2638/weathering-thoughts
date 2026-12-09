@@ -1951,7 +1951,9 @@
       const main = document.getElementById('b-main');
       if (main && vo.day) {
         const guided = voIsGuiding();
-        const ready = guided && !vo.speaking && voStepDone(vo.day, VO_STEPS[vo.step]);
+        const ready = WX.day
+          ? Boolean(WX.pick) && (WX.review || !vo.speaking)
+          : guided && !vo.speaking && voStepDone(vo.day, VO_STEPS[vo.step]);
         main.classList.toggle('vo-ready', ready);
         main.textContent = (guided && vo.step === 4) ? 'Done ✓' : 'Next →';
       } else if (main) {
@@ -2074,8 +2076,7 @@
                   <span class="wx-emoji" aria-hidden="true">${t.emoji}</span><span>${t.label}</span>
                 </button>`;
       }).join('');
-      const next = document.getElementById('wx-next');
-      if (next) next.classList.toggle('wx-go', Boolean(WX.pick));
+      voRender();   // footer Next pulses once the weather is picked
     }
 
     function wxOpen(d, opts = {}) {
